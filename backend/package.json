@@ -1,0 +1,34 @@
+{
+  "name": "kshoni-ecommerce",
+  "version": "1.0.0",
+  "description": "Modern, highly interactive full-stack E-Commerce web application for Kshoni eco-friendly tote & canvas bags with RBAC, WhatsApp click-to-chat, and Amazon affiliate redirection.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "seed": "node utils/seeder.js",
+    "test": "node test_http.js"
+  },
+  "keywords": [
+    "kshoni",
+    "ecommerce",
+    "tote-bags",
+    "canvas-bags",
+    "eco-friendly",
+    "express",
+    "mongodb",
+    "mongoose",
+    "rbac"
+  ],
+  "author": "Kshoni Team",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.9.5",
+    "morgan": "^1.10.0"
+  }
+}

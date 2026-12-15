@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kshoni | Handcrafted Eco-Friendly Canvas & Jute Tote Bags</title>
+  <meta name="description" content="Discover Kshoni's eco-luxury canvas and jute bags featuring spiritual art, botanicals, and minimalist daily totes. Zero plastic, sustainably crafted.">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Kshoni Core Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Top Demo Quick Switcher Bar -->
+  <div class="demo-banner">
+    <div class="container demo-banner-content">
+      <div>
+        <span>🌿 <strong>Kshoni Demo Mode</strong> — Instant 1-Click Access:</span>
+      </div>
+      <div class="demo-actions">
+        <button class="btn-demo-pill" onclick="Auth.demoLogin('user')">
+          <i class="fa-solid fa-user"></i> Login as Customer (Priya)
+        </button>
+        <button class="btn-demo-pill" onclick="Auth.demoLogin('admin')">
+          <i class="fa-solid fa-shield-halved"></i> Login as Admin
+        </button>
+        <a href="/admin" class="btn-demo-pill" style="background: var(--color-terracotta); border-color: var(--color-terracotta);">
+          <i class="fa-solid fa-gauge-high"></i> Admin Dashboard
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Site Header & Glassmorphic Navigation -->
+  <header class="site-header">
+    <div class="container">
+      <nav class="navbar">
+        <!-- Brand Logo -->
+        <a href="/" class="brand-logo">
+          <div class="brand-icon">
+            <i class="fa-solid fa-leaf"></i>
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">KSHONI</span>
+            <span class="brand-tagline">Earth-Conscious Bags</span>
+          </div>
+        </a>
+
+        <!-- Category Nav Links -->
+        <ul class="nav-menu">
+          <li><a href="#catalog" class="nav-link active" onclick="App.currentCategory='All'; App.loadProducts();">All Bags</a></li>
+          <li><a href="#catalog" class="nav-link" onclick="App.currentCategory='Hand Bags'; App.loadProducts();">Hand Bags</a></li>
+          <li><a href="#catalog" class="nav-link" onclick="App.currentCategory='Carry Bags'; App.loadProducts();">Carry Bags</a></li>
+          <li><a href="#catalog" class="nav-link" onclick="App.currentCategory='Lunch Bags'; App.loadProducts();">Lunch Bags</a></li>
+          <li><a href="#catalog" class="nav-link" onclick="App.currentCategory='Large Carry Bags'; App.loadProducts();">Large Carry Bags</a></li>
+          <li><a href="#story" class="nav-link">Our Eco Story</a></li>
+        </ul>
+
+        <!-- Action Items (Favorites, Wishlist, User Profile / Auth) -->
+        <div class="nav-actions">
+          <!-- Favorites Drawer Button -->
+          <button class="icon-btn" id="navFavBtn" title="View Favorite Bags">
+            <i class="fa-solid fa-heart"></i>
+            <span class="badge-count" id="favCountBadge">0</span>
+          </button>
+
+          <!-- Wishlist Drawer Button -->
+          <button class="icon-btn" id="navWishBtn" title="View Wishlist">
+            <i class="fa-solid fa-bookmark"></i>
+            <span class="badge-count" id="wishCountBadge">0</span>
+          </button>
+
+          <!-- Guest State: Sign In Button -->
+          <div id="navGuestActions" style="display: flex;">
+            <button class="btn-primary" id="navSignInBtn">
+              <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In
+            </button>
+          </div>
+
+          <!-- Logged-in State: User Profile Pill & Dropdown -->
+          <div id="navUserActions" class="user-menu-pill" style="display: none;">
+            <button class="user-btn" id="navUserBtn">
+              <div class="user-avatar" id="navUserAvatar">U</div>
+              <div style="text-align: left; line-height: 1.2;">
+                <div style="font-weight: 700; font-size: 0.85rem;" id="navUserName">User</div>
+                <div style="font-size: 0.68rem; color: var(--color-terracotta);" id="navUserRole">USER</div>
+              </div>
+              <i class="fa-solid fa-chevron-down" style="font-size: 0.75rem; margin-left: 0.3rem;"></i>
+            </button>
+
+            <div class="user-dropdown" id="navUserDropdown">
+              <div class="dropdown-header">
+                <div class="dropdown-name" id="dropdownUserName">Account Menu</div>
+                <div class="dropdown-role" id="dropdownUserRole">Signed In</div>
+              </div>
+              <a href="/admin" class="dropdown-item" id="navAdminLink" style="display: none; color: var(--color-terracotta);">
+                <i class="fa-solid fa-gauge-high"></i> Admin Control Panel
+              </a>
+              <div class="dropdown-item" onclick="App.openDrawer('favorites')">
+                <i class="fa-solid fa-heart"></i> My Favorites
+              </div>
+              <div class="dropdown-item" onclick="App.openDrawer('wishlist')">
+                <i class="fa-solid fa-bookmark"></i> My Wishlist
+              </div>
+              <div class="dropdown-item" id="navLogoutBtn" style="color: #e74c3c;">
+                <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section with Parallax Background & Brand Storytelling -->
+  <section class="hero-section">
+    <div class="hero-shape-1"></div>
+    <div class="hero-shape-2"></div>
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <i class="fa-solid fa-seedling"></i> 100% Biodegradable & Organic
+        </div>
+        <h1 class="hero-title">
+          Wear Nature. <br>Carry <span>Purpose</span>.
+        </h1>
+        <p class="hero-subtitle">
+          Handcrafted unbleached cotton canvas and rustic woven jute bags adorned with artistic prints, spiritual mandalas, and vibrant botanicals. Zero plastic, zero compromise on elegance.
+        </p>
+
+        <div class="hero-buttons">
+          <a href="#catalog" class="btn-primary" style="padding: 0.9rem 1.8rem; font-size: 1rem;">
+            <i class="fa-solid fa-bag-shopping"></i> Explore Collection
+          </a>
+          <a href="https://wa.me/919494241460?text=Hi%20Kshoni%20Team,%20I%20would%20like%20to%20inquire%20about%20custom%20printed%20canvas%20bags" 
+             target="_blank" rel="noopener noreferrer" 
+             class="btn-terracotta" style="padding: 0.9rem 1.8rem; font-size: 1rem;">
+            <i class="fa-brands fa-whatsapp"></i> Custom / Bulk Orders
+          </a>
+        </div>
+
+        <div class="hero-trust-bar">
+          <div class="trust-item">
+            <div class="trust-icon"><i class="fa-solid fa-leaf"></i></div>
+            <div class="trust-text">
+              <h4>Organic Canvas</h4>
+              <p>Heavy 14-18oz unbleached cotton</p>
+            </div>
+          </div>
+          <div class="trust-item">
+            <div class="trust-icon"><i class="fa-brands fa-amazon"></i></div>
+            <div class="trust-text">
+              <h4>Amazon Prime</h4>
+              <p>Fast doorstep delivery & trust</p>
+            </div>
+          </div>
+          <div class="trust-item">
+            <div class="trust-icon"><i class="fa-solid fa-hand-holding-heart"></i></div>
+            <div class="trust-text">
+              <h4>Artisanal Prints</h4>
+              <p>Non-toxic azo-free eco dyes</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Showcase Card -->
+      <div class="hero-image-wrap">
+        <div class="hero-card-featured">
+          <img class="hero-img" 
+               src="https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=800&q=80" 
+               alt="Kshoni Handcrafted Canvas Tote" />
+          <div class="floating-eco-pill">
+            <div class="user-avatar" style="background: var(--color-terracotta);">
+              <i class="fa-solid fa-award"></i>
+            </div>
+            <div>
+              <div style="font-weight: 700; font-size: 0.88rem;">15,000+ Totes Loved</div>
+              <div style="font-size: 0.72rem; color: var(--color-charcoal-muted);">Replacing 450,000+ plastic bags</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Product Catalog & Interactive Controls -->
+  <section class="catalog-section" id="catalog">
+    <div class="container">
+      <div class="catalog-header">
+        <span class="section-tag">Eco-Conscious Bag Collection</span>
+        <h2 class="section-title">Explore Kshoni Handcrafted Bags</h2>
+        <p class="section-description">
+          From intricate spiritual mandala canvas totes to thermal-insulated jute lunch carriers and heavy-duty weekend shoppers.
+        </p>
+      </div>
+
+      <!-- Filter & Search Toolbar -->
+      <div class="filter-toolbar">
+        <div class="filter-row-top">
+          <!-- Category Tabs -->
+          <div class="category-tabs">
+            <button class="category-tab active" data-category="All">All Bags</button>
+            <button class="category-tab" data-category="Hand Bags">Hand Bags</button>
+            <button class="category-tab" data-category="Carry Bags">Carry Bags</button>
+            <button class="category-tab" data-category="Lunch Bags">Lunch Bags</button>
+            <button class="category-tab" data-category="Large Carry Bags">Large Carry Bags</button>
+          </div>
+
+          <!-- Search & Sort Controls -->
+          <div class="filter-controls">
+            <!-- Search Box -->
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass search-icon"></i>
+              <input type="text" id="catalogSearch" class="search-input" placeholder="Search mandala, sunflower, lunch..." />
+              <button class="search-clear" id="searchClear"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Sort By -->
+            <select class="sort-select" id="catalogSort">
+              <option value="popular">Most Popular (Amazon Orders)</option>
+              <option value="likes">Most Liked / Favorited</option>
+              <option value="price-low">Price: Low to High</option>
+              <option value="price-high">Price: High to Low</option>
+              <option value="newest">Newest Arrivals</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-row-bottom">
+          <span id="resultsCount">Loading catalog...</span>
+          <span>⚡ Click <strong>"Buy Now on Amazon"</strong> for instant doorstep delivery</span>
+        </div>
+      </div>
+
+      <!-- Product Cards Grid (Populated Dynamically) -->
+      <div class="product-grid" id="productsGrid">
+        <!-- Rendered via App.renderProducts() -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Brand Story & Environmental Impact Section -->
+  <section class="catalog-section" id="story" style="background: #FAF7F2; border-top: 1px solid var(--color-canvas-border);">
+    <div class="container" style="max-width: 980px; text-align: center;">
+      <span class="section-tag">Rooted in Earth</span>
+      <h2 class="section-title">Why "Kshoni"?</h2>
+      <p style="font-size: 1.1rem; line-height: 1.8; color: var(--color-charcoal-light); margin-bottom: 2rem;">
+        In ancient Sanskrit, <strong>Kshoni (क्षोणी)</strong> signifies the sacred Mother Earth — the cradle of all living flora and fauna. Every Kshoni canvas and jute tote is crafted to protect this earth by eliminating plastic bags. We celebrate Indian heritage through mindful mandala prints, bohemian florals, and minimal utility bags built to endure for years.
+      </p>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; text-align: left; margin-top: 2rem;">
+        <div style="background: #fff; padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--color-canvas-border);">
+          <div style="color: var(--color-forest-primary); font-size: 1.8rem; margin-bottom: 0.5rem;"><i class="fa-solid fa-recycle"></i></div>
+          <h4 style="font-size: 1.05rem; margin-bottom: 0.35rem;">Zero Synthetic Fibers</h4>
+          <p style="font-size: 0.85rem; color: var(--color-charcoal-muted);">Woven solely with unbleached organic cotton yarns and golden jute, completely free from microplastics.</p>
+        </div>
+        <div style="background: #fff; padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--color-canvas-border);">
+          <div style="color: var(--color-terracotta); font-size: 1.8rem; margin-bottom: 0.5rem;"><i class="fa-solid fa-fill-drip"></i></div>
+          <h4 style="font-size: 1.05rem; margin-bottom: 0.35rem;">Azo-Free Pigments</h4>
+          <p style="font-size: 0.85rem; color: var(--color-charcoal-muted);">Printed using non-toxic water-based soy pigments that are gentle on your skin and wash waterways cleanly.</p>
+        </div>
+        <div style="background: #fff; padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--color-canvas-border);">
+          <div style="color: var(--color-gold); font-size: 1.8rem; margin-bottom: 0.5rem;"><i class="fa-solid fa-users"></i></div>
+          <h4 style="font-size: 1.05rem; margin-bottom: 0.35rem;">Fair Artisan Wages</h4>
+          <p style="font-size: 0.85rem; color: var(--color-charcoal-muted);">Handcrafted by skilled craftswomen collectives across rural clusters, supporting ethical livelihoods.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WhatsApp Floating Action Button (FAB) with Animated Pulse Effect -->
+  <a href="https://wa.me/919494241460?text=Hi%20Kshoni%20Team,%20I%20have%20an%20inquiry" 
+     target="_blank" rel="noopener noreferrer" 
+     class="whatsapp-fab" 
+     title="Chat with Kshoni on WhatsApp">
+    <span class="whatsapp-tooltip">Chat with Kshoni Support</span>
+    <div class="whatsapp-pill-btn">
+      <div class="whatsapp-pulse-ring"></div>
+      <i class="fa-brands fa-whatsapp"></i>
+    </div>
+  </a>
+
+  <!-- =========================================================================
+       MODALS & DRAWERS
+       ========================================================================= -->
+
+  <!-- Quick View Modal -->
+  <div class="modal-backdrop" id="quickViewModal">
+    <div class="modal-card">
+      <button class="modal-close-btn modal-close-trigger"><i class="fa-solid fa-xmark"></i></button>
+      <div class="quickview-layout" id="quickViewContent">
+        <!-- Injected via App.openQuickView() -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Favorites & Wishlist Slide-Out Drawer -->
+  <div class="drawer-backdrop" id="savedDrawerBackdrop">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <h3 class="drawer-title" id="drawerTitle">My Saved Bags</h3>
+        <button class="modal-close-btn modal-close-trigger" onclick="App.closeDrawer()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="drawer-body" id="drawerList">
+        <!-- Injected dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Authentication Modal (Sign In / Register) -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-card modal-auth">
+      <button class="modal-close-btn modal-close-trigger"><i class="fa-solid fa-xmark"></i></button>
+      
+      <div class="auth-header">
+        <div class="brand-icon" style="margin: 0 auto 0.75rem;">
+          <i class="fa-solid fa-leaf"></i>
+        </div>
+        <h3 class="serif-heading" id="authModalTitle">Welcome Back to Kshoni</h3>
+        <p style="font-size: 0.85rem; color: var(--color-charcoal-muted); margin-top: 0.25rem;">
+          Save favorites, sync your wishlist, and track your sustainable journey
+        </p>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-mode="login">Sign In</button>
+        <button class="auth-tab" data-mode="register">Create Account</button>
+      </div>
+
+      <form id="authForm">
+        <div class="form-group" id="nameGroup" style="display: none;">
+          <label class="form-label">Full Name</label>
+          <input type="text" id="authName" class="form-input" placeholder="e.g. Priya Sharma" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" id="authEmail" class="form-input" required placeholder="you@example.com" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" id="authPassword" class="form-input" required placeholder="At least 6 characters" />
+        </div>
+
+        <button type="submit" class="btn-primary btn-form-submit" id="authSubmitBtn">
+          Sign In
+        </button>
+      </form>
+
+      <!-- Fast Demo Credentials -->
+      <div class="auth-quick-creds">
+        <p>Or test instantly with 1-click demo accounts:</p>
+        <div class="quick-cred-buttons">
+          <button class="btn-demo-pill" type="button" onclick="Auth.demoLogin('user').then(() => App.closeAllModals())">
+            Customer (Priya)
+          </button>
+          <button class="btn-demo-pill" type="button" onclick="Auth.demoLogin('admin').then(() => App.closeAllModals())">
+            Admin (Full Access)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container"></div>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="brand-logo" style="margin-bottom: 0.5rem;">
+            <div class="brand-icon" style="background: #fff; color: var(--color-forest-dark);">
+              <i class="fa-solid fa-leaf"></i>
+            </div>
+            <span class="brand-title" style="color: #fff;">KSHONI</span>
+          </div>
+          <p class="footer-tagline">
+            Sustainable handcrafted canvas and jute bags designed to replace single-use plastics with timeless elegance.
+          </p>
+          <div style="display: flex; gap: 0.75rem; font-size: 1.25rem;">
+            <a href="https://wa.me/919494241460" target="_blank" style="color: var(--color-whatsapp);"><i class="fa-brands fa-whatsapp"></i></a>
+            <a href="https://amazon.in" target="_blank" style="color: var(--color-amazon);"><i class="fa-brands fa-amazon"></i></a>
+            <a href="#"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#"><i class="fa-brands fa-facebook"></i></a>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Bag Categories</h4>
+          <ul class="footer-links">
+            <li><a href="#catalog" onclick="App.currentCategory='Hand Bags'; App.loadProducts();">Hand Bags & Mandalas</a></li>
+            <li><a href="#catalog" onclick="App.currentCategory='Carry Bags'; App.loadProducts();">Botanical Carry Bags</a></li>
+            <li><a href="#catalog" onclick="App.currentCategory='Lunch Bags'; App.loadProducts();">Insulated Lunch Bags</a></li>
+            <li><a href="#catalog" onclick="App.currentCategory='Large Carry Bags'; App.loadProducts();">Heavy-Duty Shoppers</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Support & Orders</h4>
+          <ul class="footer-links">
+            <li><a href="https://wa.me/919494241460?text=Hi%20Kshoni%20Team,%20I%20have%20an%20inquiry" target="_blank">WhatsApp Direct (+91 9494241460)</a></li>
+            <li><a href="https://amazon.in" target="_blank">Amazon Storefront</a></li>
+            <li><a href="#story">Eco Materials & Fabric Care</a></li>
+            <li><a href="/admin">Admin Portal</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Our Promise</h4>
+          <p style="font-size: 0.88rem; opacity: 0.8; line-height: 1.7; margin-bottom: 1rem;">
+            Every Kshoni bag is 100% biodegradable, ethically crafted, and backed by swift Amazon delivery.
+          </p>
+          <span style="display: inline-block; background: rgba(255,255,255,0.1); padding: 0.35rem 0.75rem; border-radius: 4px; font-size: 0.75rem;">
+            🌿 Zero Plastic Certified
+          </span>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>© 2026 Kshoni Bags. Handcrafted with reverence for Mother Earth.</div>
+        <div>Built with Node.js, Express, MongoDB, & JWT Role-Based Access Control</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- GSAP Animation Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <!-- Application Scripts -->
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "name": "kshoni-ecommerce",
+  "version": "1.0.0",
+  "description": "Modern, highly interactive full-stack E-Commerce web application for Kshoni eco-friendly tote & canvas bags with separated backend and frontend folders.",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "npm --prefix backend start",
+    "dev": "npm --prefix backend run dev",
+    "seed": "npm --prefix backend run seed",
+    "test": "npm --prefix backend test",
+    "install:backend": "npm --prefix backend install"
+  },
+  "keywords": [
+    "kshoni",
+    "ecommerce",
+    "tote-bags",
+    "canvas-bags",
+    "eco-friendly",
+    "express",
+    "mongodb",
+    "mongoose",
+    "rbac"
+  ],
+  "author": "Kshoni Team",
+  "license": "MIT"
+}

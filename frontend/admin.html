@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kshoni Admin Control Panel | Bag Inventory & Analytics</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-body">
+
+  <!-- Sidebar Navigation -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-header">
+      <div class="brand-icon" style="width: 34px; height: 34px; font-size: 1rem;">
+        <i class="fa-solid fa-leaf"></i>
+      </div>
+      <span class="sidebar-brand-name">KSHONI</span>
+      <span class="sidebar-badge">ADMIN</span>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li>
+        <div class="sidebar-link active" data-section="analytics">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Analytics & Sales</span>
+        </div>
+      </li>
+      <li>
+        <div class="sidebar-link" data-section="products">
+          <i class="fa-solid fa-bag-shopping"></i>
+          <span>Product Catalog (CRUD)</span>
+        </div>
+      </li>
+      <li>
+        <div class="sidebar-link" data-section="users">
+          <i class="fa-solid fa-users-gear"></i>
+          <span>User Directory</span>
+        </div>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <a href="/" class="sidebar-link" style="color: rgba(255,255,255,0.85);">
+        <i class="fa-solid fa-store"></i>
+        <span>Live Storefront</span>
+      </a>
+      <div class="sidebar-link" style="color: #e74c3c;" onclick="Auth.logout()">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        <span>Sign Out</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Admin Main Content -->
+  <div class="admin-main">
+    <!-- Topbar -->
+    <header class="admin-topbar">
+      <div class="topbar-left">
+        <h2 class="page-title" id="adminPageTitle">Performance & Analytics</h2>
+      </div>
+
+      <div class="topbar-right">
+        <a href="/" class="btn-demo-pill" style="color: var(--color-charcoal); border-color: var(--admin-border);">
+          <i class="fa-solid fa-arrow-left"></i> Back to Store
+        </a>
+
+        <div class="admin-user-info">
+          <div class="admin-avatar" id="adminHeaderAvatar">A</div>
+          <div>
+            <div style="font-weight: 700; font-size: 0.9rem;" id="adminHeaderName">Administrator</div>
+            <div style="font-size: 0.72rem; color: var(--color-forest-primary); font-weight: 600;">SUPER ADMIN</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="admin-content">
+
+      <!-- =====================================================================
+           SECTION 1: ANALYTICS & PERFORMANCE TRACKING
+           ===================================================================== -->
+      <section class="admin-section-view" id="section-analytics" style="display: block;">
+        <!-- 4 Metric Cards -->
+        <div class="metrics-grid">
+          <div class="metric-card card-sales">
+            <div class="metric-data">
+              <h4>Amazon Redirections</h4>
+              <div class="metric-value" id="metricTotalSales">0</div>
+              <div class="metric-subtext">Total clicks converted to Amazon</div>
+            </div>
+            <div class="metric-icon-wrap">
+              <i class="fa-brands fa-amazon"></i>
+            </div>
+          </div>
+
+          <div class="metric-card card-likes">
+            <div class="metric-data">
+              <h4>Total Bag Likes</h4>
+              <div class="metric-value" id="metricTotalLikes">0</div>
+              <div class="metric-subtext">Customer favorites across catalog</div>
+            </div>
+            <div class="metric-icon-wrap">
+              <i class="fa-solid fa-heart"></i>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-data">
+              <h4>Active Products</h4>
+              <div class="metric-value" id="metricTotalProducts">0</div>
+              <div class="metric-subtext">Canvas & jute totes in stock</div>
+            </div>
+            <div class="metric-icon-wrap">
+              <i class="fa-solid fa-bag-shopping"></i>
+            </div>
+          </div>
+
+          <div class="metric-card card-users">
+            <div class="metric-data">
+              <h4>Registered Users</h4>
+              <div class="metric-value" id="metricTotalUsers">0</div>
+              <div class="metric-subtext">Customers & admin accounts</div>
+            </div>
+            <div class="metric-icon-wrap">
+              <i class="fa-solid fa-users"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Leaderboards Grid -->
+        <div class="analytics-grid">
+          <!-- Most Sales Analytics: Highest Amazon Redirection Clicks -->
+          <div class="analytics-panel">
+            <div class="panel-header">
+              <h3 class="panel-title">
+                <i class="fa-brands fa-amazon" style="color: var(--color-amazon);"></i>
+                Most Sales Analytics (Amazon Clicks Leaderboard)
+              </h3>
+              <span style="font-size: 0.8rem; color: var(--color-charcoal-muted);">Real-time tracking</span>
+            </div>
+            <div class="leaderboard-list" id="salesLeaderboardList">
+              <!-- Rendered via AdminApp.renderAnalytics() -->
+            </div>
+          </div>
+
+          <!-- Most Liked Bags Ranking -->
+          <div class="analytics-panel">
+            <div class="panel-header">
+              <h3 class="panel-title">
+                <i class="fa-solid fa-heart" style="color: var(--color-terracotta);"></i>
+                Most Liked Bags (Customer Favorites)
+              </h3>
+              <span style="font-size: 0.8rem; color: var(--color-charcoal-muted);">Top favorited</span>
+            </div>
+            <div class="leaderboard-list" id="likesLeaderboardList">
+              <!-- Rendered via AdminApp.renderAnalytics() -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Metrics Panel -->
+        <div class="analytics-panel" style="margin-bottom: 2rem;">
+          <div class="panel-header">
+            <h3 class="panel-title">
+              <i class="fa-solid fa-layer-group" style="color: var(--color-forest-primary);"></i>
+              Category Engagement & Redirection Share
+            </h3>
+          </div>
+          <div class="category-bars-grid" id="categoryStatsList">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </section>
+
+
+      <!-- =====================================================================
+           SECTION 2: PRODUCT INVENTORY & CRUD MANAGEMENT
+           ===================================================================== -->
+      <section class="admin-section-view" id="section-products" style="display: none;">
+        <div class="table-card">
+          <div class="table-toolbar">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+              <button class="btn-primary" onclick="AdminApp.openAddProductModal()">
+                <i class="fa-solid fa-plus"></i> Upload New Bag
+              </button>
+              <input type="text" id="adminProductSearch" class="table-search-input" placeholder="Search title, category, prints..." />
+            </div>
+            <div>
+              <button class="btn-demo-pill" onclick="AdminApp.loadProducts()" title="Refresh table">
+                <i class="fa-solid fa-arrows-rotate"></i> Refresh Inventory
+              </button>
+            </div>
+          </div>
+
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Preview</th>
+                  <th>Bag Title</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Likes</th>
+                  <th>Amazon Clicks</th>
+                  <th>Featured</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="productsTableBody">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- =====================================================================
+           SECTION 3: USER MANAGEMENT & ACTIVITY SUMMARIES
+           ===================================================================== -->
+      <section class="admin-section-view" id="section-users" style="display: none;">
+        <div class="table-card">
+          <div class="table-toolbar">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+              <input type="text" id="adminUserSearch" class="table-search-input" placeholder="Search user name or email..." />
+            </div>
+            <div>
+              <button class="btn-demo-pill" onclick="AdminApp.loadUsers()" title="Refresh table">
+                <i class="fa-solid fa-arrows-rotate"></i> Refresh Users
+              </button>
+            </div>
+          </div>
+
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Signed Up</th>
+                  <th>Favorites</th>
+                  <th>Wishlist</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       ADMIN MODALS
+       ========================================================================= -->
+
+  <!-- Add / Edit Product Modal (CRUD) -->
+  <div class="modal-backdrop" id="productCrudModal">
+    <div class="modal-card admin-modal-card">
+      <button class="modal-close-btn modal-close-trigger"><i class="fa-solid fa-xmark"></i></button>
+      
+      <div style="margin-bottom: 1.5rem;">
+        <h3 class="serif-heading" id="productModalTitle">Add New Kshoni Tote Bag</h3>
+        <p style="font-size: 0.85rem; color: var(--color-charcoal-muted);">Fill in the tote bag details and Amazon purchase link</p>
+      </div>
+
+      <form id="productForm">
+        <div class="form-group">
+          <label class="form-label">Product Title *</label>
+          <input type="text" id="formProdTitle" class="form-input" required placeholder="e.g. Kshoni Sacred Mandala Handcrafted Canvas Bag" />
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Category *</label>
+            <select id="formProdCategory" class="form-input" required>
+              <option value="Hand Bags">Hand Bags</option>
+              <option value="Carry Bags">Carry Bags</option>
+              <option value="Lunch Bags">Lunch Bags</option>
+              <option value="Large Carry Bags">Large Carry Bags</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Price in INR (₹) *</label>
+            <input type="number" id="formProdPrice" class="form-input" required min="1" placeholder="e.g. 699" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Image URL (Canvas/Jute Print) *</label>
+          <input type="url" id="formProdImage" class="form-input" required placeholder="https://images.unsplash.com/..." />
+          <small style="color: var(--color-charcoal-muted); font-size: 0.75rem;">Supports high-res spiritual prints, sunflower art, botanical canvas photos.</small>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Amazon Purchase Link (Affiliate / Direct) *</label>
+          <input type="url" id="formProdAmazon" class="form-input" required placeholder="https://www.amazon.in/dp/B08XYZ1234?tag=kshoni-21" />
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Badge Tag (Optional)</label>
+            <input type="text" id="formProdBadge" class="form-input" placeholder="e.g. Bestseller, Staff Pick, Spiritual Art" />
+          </div>
+
+          <div class="form-group" style="display: flex; align-items: center; gap: 0.6rem; padding-top: 1.8rem;">
+            <input type="checkbox" id="formProdFeatured" style="width: 18px; height: 18px; accent-color: var(--color-forest-primary);" />
+            <label for="formProdFeatured" style="font-size: 0.9rem; font-weight: 600; cursor: pointer;">Feature on Homepage</label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Description *</label>
+          <textarea id="formProdDesc" class="form-input" rows="3" required placeholder="Detailed bag specs, GSM thickness, fabric composition, inner pockets..."></textarea>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem;">
+          <button type="button" class="btn-demo-pill modal-close-trigger" style="padding: 0.7rem 1.2rem; font-size: 0.88rem; color: var(--color-charcoal);">
+            Cancel
+          </button>
+          <button type="submit" class="btn-primary" style="padding: 0.7rem 1.5rem;">
+            <i class="fa-solid fa-floppy-disk"></i> Save Product
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- User Activity Summary Modal -->
+  <div class="modal-backdrop" id="userActivityModal">
+    <div class="modal-card admin-modal-card" style="max-width: 680px;">
+      <button class="modal-close-btn modal-close-trigger"><i class="fa-solid fa-xmark"></i></button>
+      <div id="userActivityContent">
+        <!-- Rendered via AdminApp.viewUserActivity() -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Access Required Modal -->
+  <div class="modal-backdrop" id="adminAuthModal">
+    <div class="modal-card modal-auth" style="text-align: center;">
+      <div class="brand-icon" style="background: var(--color-terracotta); margin: 0 auto 1rem;">
+        <i class="fa-solid fa-lock"></i>
+      </div>
+      <h3 class="serif-heading" style="margin-bottom: 0.5rem;">Administrator Access Required</h3>
+      <p style="font-size: 0.88rem; color: var(--color-charcoal-muted); line-height: 1.6; margin-bottom: 1.75rem;">
+        This control panel is restricted to users with <code>role: 'admin'</code>. Please authenticate to manage products and view analytics.
+      </p>
+
+      <button class="btn-terracotta" style="width: 100%; justify-content: center; margin-bottom: 0.75rem;" onclick="AdminApp.adminDemoLogin()">
+        <i class="fa-solid fa-key"></i> Unlock with 1-Click Demo Admin
+      </button>
+
+      <a href="/" class="btn-demo-pill" style="display: block; text-align: center; padding: 0.6rem; color: var(--color-charcoal);">
+        Return to Customer Storefront
+      </a>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/auth.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
