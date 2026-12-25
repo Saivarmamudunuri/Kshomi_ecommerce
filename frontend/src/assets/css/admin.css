@@ -545,15 +545,23 @@ body.admin-body {
 @media (max-width: 992px) {
   .admin-sidebar {
     width: 70px;
+    transition: width 0.25s ease;
   }
-  .sidebar-brand-name, .sidebar-badge, .sidebar-link span, .sidebar-footer span {
+  .admin-sidebar.mobile-open {
+    width: var(--admin-sidebar-w);
+    z-index: 200;
+  }
+  .admin-sidebar:not(.mobile-open) .sidebar-brand-name,
+  .admin-sidebar:not(.mobile-open) .sidebar-badge,
+  .admin-sidebar:not(.mobile-open) .sidebar-link span,
+  .admin-sidebar:not(.mobile-open) .sidebar-footer span {
     display: none;
   }
-  .sidebar-header {
+  .admin-sidebar:not(.mobile-open) .sidebar-header {
     justify-content: center;
     padding: 0;
   }
-  .sidebar-link {
+  .admin-sidebar:not(.mobile-open) .sidebar-link {
     justify-content: center;
     padding: 0.85rem 0;
   }

@@ -1,5 +1,8 @@
 const Product = require('../models/Product');
 const User = require('../models/User');
+const { escapeRegex } = require('../middleware/security');
+
+const VALID_CATEGORIES = ['Hand Bags', 'Carry Bags', 'Lunch Bags', 'Large Carry Bags'];
 
 // @desc    Get all products with search, filter, and sorting
 // @route   GET /api/products
@@ -10,27 +13,23 @@ exports.getProducts = async (req, res) => {
 
     const filter = {};
 
-    // Category filter
-    if (category && category !== 'All') {
+    if (category && category !== 'All' && VALID_CATEGORIES.includes(category)) {
       filter.category = category;
     }
 
-    // Featured filter
     if (featured === 'true') {
       filter.isFeatured = true;
     }
 
-    // Text search in title and description
-    if (search && search.trim() !== '') {
-      const cleanSearch = search.trim();
+    if (typeof search === 'string' && search.trim() !== '') {
+      const safeSearch = escapeRegex(search.trim().slice(0, 80));
       filter.$or = [
-        { title: { $regex: cleanSearch, $options: 'i' } },
-        { description: { $regex: cleanSearch, $options: 'i' } }
+        { title: { $regex: safeSearch, $options: 'i' } },
+        { description: { $regex: safeSearch, $options: 'i' } }
       ];
     }
 
-    // Determine sort order
-    let sortObj = { createdAt: -1 }; // default newest
+    let sortObj = { createdAt: -1 };
     if (sort === 'price-low') {
       sortObj = { price: 1 };
     } else if (sort === 'price-high') {
@@ -45,11 +44,10 @@ exports.getProducts = async (req, res) => {
 
     const rawProducts = await Product.find(filter).sort(sortObj);
 
-    // If user is logged in, attach isFavorited & isWishlisted status
-    const userFavorites = req.user?.favorites?.map(f => (f._id || f).toString()) || [];
-    const userWishlist = req.user?.wishlist?.map(w => (w._id || w).toString()) || [];
+    const userFavorites = req.user?.favorites?.map((f) => (f._id || f).toString()) || [];
+    const userWishlist = req.user?.wishlist?.map((w) => (w._id || w).toString()) || [];
 
-    const products = rawProducts.map(p => {
+    const products = rawProducts.map((p) => {
       const plain = typeof p.toObject === 'function' ? p.toObject() : { ...p };
       const idStr = plain._id.toString();
       return {
@@ -68,7 +66,7 @@ exports.getProducts = async (req, res) => {
     console.error('Error fetching products:', err);
     res.status(500).json({
       success: false,
-      message: err.message || 'Server error fetching products'
+      message: 'Unable to fetch products.'
     });
   }
 };
@@ -90,8 +88,8 @@ exports.getProductById = async (req, res) => {
     const plain = typeof product.toObject === 'function' ? product.toObject() : { ...product };
     const idStr = plain._id.toString();
 
-    const userFavorites = req.user?.favorites?.map(f => (f._id || f).toString()) || [];
-    const userWishlist = req.user?.wishlist?.map(w => (w._id || w).toString()) || [];
+    const userFavorites = req.user?.favorites?.map((f) => (f._id || f).toString()) || [];
+    const userWishlist = req.user?.wishlist?.map((w) => (w._id || w).toString()) || [];
 
     res.status(200).json({
       success: true,
@@ -102,9 +100,10 @@ exports.getProductById = async (req, res) => {
       }
     });
   } catch (err) {
+    console.error('Error fetching product:', err);
     res.status(500).json({
       success: false,
-      message: err.message || 'Server error fetching product'
+      message: 'Unable to fetch product.'
     });
   }
 };
@@ -116,21 +115,7 @@ exports.createProduct = async (req, res) => {
   try {
     const { title, description, category, price, imageUrl, amazonUrl, isFeatured, badge } = req.body;
 
-    if (!title || !description || !category || price === undefined || !imageUrl || !amazonUrl) {
-      return res.status(400).json({
-        success: false,
-        message: 'Please provide all required fields: title, description, category, price, imageUrl, and amazonUrl.'
-      });
-    }
-
-    const validCategories = ['Hand Bags', 'Carry Bags', 'Lunch Bags', 'Large Carry Bags'];
-    if (!validCategories.includes(category)) {
-      return res.status(400).json({
-        success: false,
-        message: `Category must be one of: ${validCategories.join(', ')}`
-      });
-    }
-
+    // Server initializes likesCount and salesCount to 0 regardless of payload
     const product = await Product.create({
       title: title.trim(),
       description: description.trim(),
@@ -153,12 +138,12 @@ exports.createProduct = async (req, res) => {
     console.error('Create product error:', err);
     res.status(500).json({
       success: false,
-      message: err.message || 'Server error creating product'
+      message: 'Unable to create product.'
     });
   }
 };
 
-// @desc    Update product (Admin only)
+// @desc    Update product (Admin only - whitelisted fields only)
 // @route   PUT /api/products/:id
 // @access  Private/Admin
 exports.updateProduct = async (req, res) => {
@@ -172,9 +157,16 @@ exports.updateProduct = async (req, res) => {
       });
     }
 
-    const updates = { ...req.body };
-    if (updates.price !== undefined) updates.price = Number(updates.price);
-    if (updates.isFeatured !== undefined) updates.isFeatured = Boolean(updates.isFeatured);
+    // Strict allowlist prevents tampering with likesCount, salesCount, _id, or createdAt
+    const updates = {};
+    if (req.body.title !== undefined) updates.title = String(req.body.title).trim();
+    if (req.body.description !== undefined) updates.description = String(req.body.description).trim();
+    if (req.body.category !== undefined) updates.category = req.body.category;
+    if (req.body.price !== undefined) updates.price = Number(req.body.price);
+    if (req.body.imageUrl !== undefined) updates.imageUrl = String(req.body.imageUrl).trim();
+    if (req.body.amazonUrl !== undefined) updates.amazonUrl = String(req.body.amazonUrl).trim();
+    if (req.body.isFeatured !== undefined) updates.isFeatured = Boolean(req.body.isFeatured);
+    if (req.body.badge !== undefined) updates.badge = String(req.body.badge).trim();
 
     const updatedProduct = await Product.findByIdAndUpdate(req.params.id, updates, {
       returnDocument: 'after',
@@ -190,7 +182,7 @@ exports.updateProduct = async (req, res) => {
     console.error('Update product error:', err);
     res.status(500).json({
       success: false,
-      message: err.message || 'Server error updating product'
+      message: 'Unable to update product.'
     });
   }
 };
@@ -220,14 +212,14 @@ exports.deleteProduct = async (req, res) => {
     console.error('Delete product error:', err);
     res.status(500).json({
       success: false,
-      message: err.message || 'Server error deleting product'
+      message: 'Unable to delete product.'
     });
   }
 };
 
 // @desc    Track Amazon purchase click & increment salesCount
 // @route   POST /api/products/:id/track-click
-// @access  Public
+// @access  Public (rate-limited)
 exports.trackAmazonClick = async (req, res) => {
   try {
     const product = await Product.findById(req.params.id);
@@ -239,7 +231,6 @@ exports.trackAmazonClick = async (req, res) => {
       });
     }
 
-    // Increment salesCount metric
     const updated = await Product.findByIdAndUpdate(
       req.params.id,
       { $inc: { salesCount: 1 } },
@@ -249,14 +240,14 @@ exports.trackAmazonClick = async (req, res) => {
     res.status(200).json({
       success: true,
       message: 'Amazon redirection click recorded',
-      salesCount: updated ? updated.salesCount : (product.salesCount + 1),
+      salesCount: updated ? updated.salesCount : product.salesCount + 1,
       amazonUrl: product.amazonUrl
     });
   } catch (err) {
     console.error('Track click error:', err);
     res.status(500).json({
       success: false,
-      message: err.message || 'Server error tracking click'
+      message: 'Unable to record click.'
     });
   }
 };
@@ -278,20 +269,18 @@ exports.toggleFavorite = async (req, res) => {
 
     const user = await User.findById(req.user._id);
     const prodIdStr = productId.toString();
-    const alreadyFavorited = user.favorites.some(f => (f._id || f).toString() === prodIdStr);
+    const alreadyFavorited = user.favorites.some((f) => (f._id || f).toString() === prodIdStr);
 
     let isFavoritedNow = false;
     let likesDelta = 0;
 
     if (alreadyFavorited) {
-      // Remove from favorites
       await User.findByIdAndUpdate(user._id, {
         $pull: { favorites: productId }
       });
       likesDelta = -1;
       isFavoritedNow = false;
     } else {
-      // Add to favorites
       await User.findByIdAndUpdate(user._id, {
         $addToSet: { favorites: productId }
       });
@@ -299,11 +288,9 @@ exports.toggleFavorite = async (req, res) => {
       isFavoritedNow = true;
     }
 
-    // Update product likesCount (ensure not negative)
     const newLikes = Math.max(0, (product.likesCount || 0) + likesDelta);
     await Product.findByIdAndUpdate(productId, { likesCount: newLikes });
 
-    // Refresh user to get updated count
     const updatedUser = await User.findById(user._id);
 
     res.status(200).json({
@@ -317,7 +304,7 @@ exports.toggleFavorite = async (req, res) => {
     console.error('Toggle favorite error:', err);
     res.status(500).json({
       success: false,
-      message: err.message || 'Server error toggling favorite'
+      message: 'Unable to update favorite.'
     });
   }
 };
@@ -339,7 +326,7 @@ exports.toggleWishlist = async (req, res) => {
 
     const user = await User.findById(req.user._id);
     const prodIdStr = productId.toString();
-    const alreadyWishlisted = user.wishlist.some(w => (w._id || w).toString() === prodIdStr);
+    const alreadyWishlisted = user.wishlist.some((w) => (w._id || w).toString() === prodIdStr);
 
     let isWishlistedNow = false;
 
@@ -367,7 +354,7 @@ exports.toggleWishlist = async (req, res) => {
     console.error('Toggle wishlist error:', err);
     res.status(500).json({
       success: false,
-      message: err.message || 'Server error toggling wishlist'
+      message: 'Unable to update wishlist.'
     });
   }
 };

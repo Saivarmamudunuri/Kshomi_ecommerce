@@ -19,7 +19,9 @@ class EmbeddedStore {
   constructor() {
     this.data = {
       users: [],
-      products: []
+      products: [],
+      impersonationSessions: [],
+      impersonationAuditLogs: []
     };
     this.load();
   }
@@ -32,6 +34,8 @@ class EmbeddedStore {
           this.data = JSON.parse(raw);
           if (!this.data.users) this.data.users = [];
           if (!this.data.products) this.data.products = [];
+          if (!this.data.impersonationSessions) this.data.impersonationSessions = [];
+          if (!this.data.impersonationAuditLogs) this.data.impersonationAuditLogs = [];
         }
       }
     } catch (err) {
@@ -449,6 +453,166 @@ class EmbeddedStore {
         store.data.users = [];
         store.save();
         return { deletedCount: 0 };
+      }
+    };
+  }
+
+  createImpersonationSessionModel() {
+    const store = this;
+
+    class SessionInstance {
+      constructor(data) {
+        Object.assign(this, data);
+        if (!this._id && !this.id) {
+          this._id = generateObjectId();
+        } else if (!this._id && this.id) {
+          this._id = this.id;
+        }
+        this.id = this._id;
+        this.status = this.status || 'active';
+        this.readOnly = this.readOnly !== undefined ? Boolean(this.readOnly) : true;
+        this.startedAt = this.startedAt ? new Date(this.startedAt) : new Date();
+        this.expiresAt = this.expiresAt ? new Date(this.expiresAt) : new Date(Date.now() + 15 * 60 * 1000);
+      }
+
+      async save() {
+        const idx = store.data.impersonationSessions.findIndex(
+          (s) => s._id.toString() === this._id.toString()
+        );
+        const plain = JSON.parse(JSON.stringify(this));
+        if (idx >= 0) {
+          store.data.impersonationSessions[idx] = plain;
+        } else {
+          store.data.impersonationSessions.push(plain);
+        }
+        store.save();
+        return this;
+      }
+    }
+
+    function matchFilter(item, filter = {}) {
+      for (const [k, v] of Object.entries(filter)) {
+        if (k === '_id' || k === 'adminId' || k === 'targetUserId') {
+          if (String(item[k]) !== String(v)) return false;
+        } else if (item[k] !== v) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    return {
+      async create(data) {
+        const inst = new SessionInstance(data);
+        await inst.save();
+        return inst;
+      },
+
+      async findById(id) {
+        if (!id) return null;
+        const found = store.data.impersonationSessions.find(
+          (s) => s._id.toString() === id.toString()
+        );
+        return found ? new SessionInstance(found) : null;
+      },
+
+      async findOne(filter = {}) {
+        const found = store.data.impersonationSessions.find((s) => matchFilter(s, filter));
+        return found ? new SessionInstance(found) : null;
+      },
+
+      async find(filter = {}) {
+        return store.data.impersonationSessions
+          .filter((s) => matchFilter(s, filter))
+          .map((s) => new SessionInstance(s));
+      },
+
+      async findByIdAndUpdate(id, update = {}) {
+        const existing = await this.findById(id);
+        if (!existing) return null;
+        const fields = update.$set ? update.$set : update;
+        Object.assign(existing, fields);
+        await existing.save();
+        return existing;
+      },
+
+      async updateMany(filter = {}, update = {}) {
+        const fields = update.$set ? update.$set : update;
+        let modified = 0;
+        for (const item of store.data.impersonationSessions) {
+          if (matchFilter(item, filter)) {
+            Object.assign(item, fields);
+            modified += 1;
+          }
+        }
+        if (modified > 0) store.save();
+        return { modifiedCount: modified };
+      }
+    };
+  }
+
+  createImpersonationAuditLogModel() {
+    const store = this;
+
+    class AuditQuery {
+      constructor(itemsPromise) {
+        this.promise = Promise.resolve(itemsPromise);
+      }
+      then(resolve, reject) {
+        return this.promise.then(resolve, reject);
+      }
+      catch(reject) {
+        return this.promise.catch(reject);
+      }
+      sort(sortObj) {
+        this.promise = this.promise.then((items) => {
+          if (!sortObj) return items;
+          const sorted = [...items];
+          for (const [key, dir] of Object.entries(sortObj)) {
+            sorted.sort((a, b) => {
+              const valA = a[key] ?? 0;
+              const valB = b[key] ?? 0;
+              if (valA < valB) return dir === -1 || dir === 'desc' ? 1 : -1;
+              if (valA > valB) return dir === -1 || dir === 'desc' ? -1 : 1;
+              return 0;
+            });
+          }
+          return sorted;
+        });
+        return this;
+      }
+      limit(n) {
+        this.promise = this.promise.then((items) => items.slice(0, n));
+        return this;
+      }
+    }
+
+    // Append-only: intentionally exposes only create, find, and countDocuments (no update or delete).
+    return {
+      async create(data) {
+        const entry = {
+          _id: generateObjectId(),
+          ...data,
+          createdAt: data.createdAt ? new Date(data.createdAt).toISOString() : new Date().toISOString()
+        };
+        store.data.impersonationAuditLogs.push(JSON.parse(JSON.stringify(entry)));
+        store.save();
+        return entry;
+      },
+
+      find(filter = {}) {
+        const items = store.data.impersonationAuditLogs.filter((entry) => {
+          for (const [k, v] of Object.entries(filter)) {
+            if (String(entry[k]) !== String(v)) return false;
+          }
+          return true;
+        });
+        return new AuditQuery(items);
+      },
+
+      async countDocuments(filter = {}) {
+        const items = await this.find(filter);
+        return items.length;
       }
     };
   }

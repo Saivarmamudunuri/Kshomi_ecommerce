@@ -1,5 +1,18 @@
+const crypto = require('crypto');
 const User = require('../models/User');
 const Product = require('../models/Product');
+const ImpersonationSession = require('../models/ImpersonationSession');
+const ImpersonationAuditLog = require('../models/ImpersonationAuditLog');
+const {
+  IMPERSONATION_TTL_MS,
+  hashToken,
+  getClientIp,
+  generateImpersonationToken,
+  setImpersonationCookie,
+  clearImpersonationCookie,
+  recordAuditEvent
+} = require('../middleware/auth');
+const { escapeRegex } = require('../middleware/security');
 
 // @desc    Get all registered users (Admin only)
 // @route   GET /api/admin/users
@@ -9,8 +22,8 @@ exports.getAllUsers = async (req, res) => {
     const { search } = req.query;
     const filter = {};
 
-    if (search && search.trim() !== '') {
-      const q = search.trim();
+    if (typeof search === 'string' && search.trim() !== '') {
+      const q = escapeRegex(search.trim().slice(0, 80));
       filter.$or = [
         { name: { $regex: q, $options: 'i' } },
         { email: { $regex: q, $options: 'i' } }
@@ -19,7 +32,7 @@ exports.getAllUsers = async (req, res) => {
 
     const users = await User.find(filter).sort({ createdAt: -1 });
 
-    const formattedUsers = users.map(u => {
+    const formattedUsers = users.map((u) => {
       const plain = typeof u.toObject === 'function' ? u.toObject() : { ...u };
       delete plain.password;
       return {
@@ -42,7 +55,7 @@ exports.getAllUsers = async (req, res) => {
     console.error('Error fetching users:', err);
     res.status(500).json({
       success: false,
-      message: err.message || 'Server error fetching user directory'
+      message: 'Unable to fetch user directory.'
     });
   }
 };
@@ -82,7 +95,7 @@ exports.getUserActivity = async (req, res) => {
     console.error('Error fetching user activity:', err);
     res.status(500).json({
       success: false,
-      message: err.message || 'Server error fetching user activity'
+      message: 'Unable to fetch user activity.'
     });
   }
 };
@@ -94,10 +107,10 @@ exports.updateUserRole = async (req, res) => {
   try {
     const { role } = req.body;
 
-    if (!['user', 'admin'].includes(role)) {
+    if (req.params.id.toString() === req.user._id.toString()) {
       return res.status(400).json({
         success: false,
-        message: 'Role must be either user or admin'
+        message: 'Administrators cannot modify their own role.'
       });
     }
 
@@ -126,7 +139,7 @@ exports.updateUserRole = async (req, res) => {
     console.error('Error updating role:', err);
     res.status(500).json({
       success: false,
-      message: err.message || 'Server error updating role'
+      message: 'Unable to update user role.'
     });
   }
 };
@@ -150,7 +163,7 @@ exports.getAnalytics = async (req, res) => {
       'Large Carry Bags': { count: 0, clicks: 0, likes: 0 }
     };
 
-    allProducts.forEach(p => {
+    allProducts.forEach((p) => {
       const sales = Number(p.salesCount) || 0;
       const likes = Number(p.likesCount) || 0;
       totalClicks += sales;
@@ -163,11 +176,10 @@ exports.getAnalytics = async (req, res) => {
       }
     });
 
-    // Top Amazon Redirection sales
     const mostSales = [...allProducts]
       .sort((a, b) => (b.salesCount || 0) - (a.salesCount || 0))
       .slice(0, 6)
-      .map(p => ({
+      .map((p) => ({
         _id: p._id,
         title: p.title,
         category: p.category,
@@ -178,11 +190,10 @@ exports.getAnalytics = async (req, res) => {
         amazonUrl: p.amazonUrl
       }));
 
-    // Most Liked bags
     const mostLiked = [...allProducts]
       .sort((a, b) => (b.likesCount || 0) - (a.likesCount || 0))
       .slice(0, 6)
-      .map(p => ({
+      .map((p) => ({
         _id: p._id,
         title: p.title,
         category: p.category,
@@ -211,7 +222,236 @@ exports.getAnalytics = async (req, res) => {
     console.error('Error calculating analytics:', err);
     res.status(500).json({
       success: false,
-      message: err.message || 'Server error computing analytics'
+      message: 'Unable to compute analytics.'
+    });
+  }
+};
+
+// @desc    Start short-lived, read-only admin impersonation of a customer
+// @route   POST /api/admin/impersonate
+// @access  Private/Admin (requires password reauthentication)
+exports.startImpersonation = async (req, res) => {
+  try {
+    if (req.impersonation?.isImpersonating) {
+      return res.status(403).json({
+        success: false,
+        message: 'Nested impersonation is not permitted. Exit the current session first.'
+      });
+    }
+
+    const { targetUserId, reason, adminPassword } = req.body;
+    const adminUser = await User.findById(req.user._id);
+
+    if (!adminUser || adminUser.role !== 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Administrator privileges required.'
+      });
+    }
+
+    // Require admin password reauthentication
+    const passwordValid = await adminUser.matchPassword(adminPassword);
+    if (!passwordValid) {
+      return res.status(401).json({
+        success: false,
+        message: 'Administrator reauthentication failed. Incorrect password.'
+      });
+    }
+
+    if (targetUserId.toString() === adminUser._id.toString()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Cannot impersonate your own administrator account.'
+      });
+    }
+
+    const targetUser = await User.findById(targetUserId)
+      .populate('favorites')
+      .populate('wishlist');
+
+    if (!targetUser) {
+      return res.status(404).json({
+        success: false,
+        message: 'Target customer account not found.'
+      });
+    }
+
+    // Strictly forbid impersonating another administrator
+    if (targetUser.role !== 'user') {
+      return res.status(403).json({
+        success: false,
+        message: 'Security policy forbids impersonating administrator accounts.'
+      });
+    }
+
+    // Close any prior active impersonation session for this admin
+    await ImpersonationSession.updateMany(
+      { adminId: adminUser._id, status: 'active' },
+      { status: 'ended', endedAt: new Date(), exitReason: 'superseded' }
+    );
+
+    const nonce = crypto.randomBytes(32).toString('hex');
+    const startedAt = new Date();
+    const expiresAt = new Date(startedAt.getTime() + IMPERSONATION_TTL_MS);
+    const cleanReason = reason.trim();
+    const ipAddress = getClientIp(req);
+
+    const session = await ImpersonationSession.create({
+      adminId: adminUser._id,
+      targetUserId: targetUser._id,
+      tokenHash: hashToken(nonce),
+      reason: cleanReason,
+      readOnly: true,
+      status: 'active',
+      ipAddress,
+      userAgent: String(req.headers['user-agent'] || '').slice(0, 250),
+      startedAt,
+      expiresAt
+    });
+
+    await recordAuditEvent({
+      sessionId: session._id,
+      eventType: 'IMPERSONATION_STARTED',
+      admin: adminUser,
+      targetUser,
+      reason: cleanReason,
+      method: req.method,
+      path: req.originalUrl,
+      statusCode: 200,
+      detail: 'Read-only customer impersonation session started (15-minute TTL).',
+      ipAddress
+    });
+
+    const impJwt = generateImpersonationToken({
+      sessionId: session._id,
+      adminId: adminUser._id,
+      targetUserId: targetUser._id,
+      nonce
+    });
+    setImpersonationCookie(res, impJwt);
+
+    res.status(200).json({
+      success: true,
+      message: `Now viewing storefront as ${targetUser.name} (Read-Only).`,
+      impersonation: {
+        isImpersonating: true,
+        sessionId: session._id,
+        readOnly: true,
+        admin: {
+          _id: adminUser._id,
+          name: adminUser.name,
+          email: adminUser.email
+        },
+        targetUser: {
+          _id: targetUser._id,
+          name: targetUser.name,
+          email: targetUser.email,
+          role: targetUser.role
+        },
+        reason: cleanReason,
+        startedAt,
+        expiresAt
+      },
+      user: {
+        _id: targetUser._id,
+        name: targetUser.name,
+        email: targetUser.email,
+        role: targetUser.role,
+        favorites: targetUser.favorites || [],
+        wishlist: targetUser.wishlist || [],
+        createdAt: targetUser.createdAt
+      }
+    });
+  } catch (err) {
+    console.error('Start impersonation error:', err);
+    res.status(500).json({
+      success: false,
+      message: 'Unable to start impersonation session.'
+    });
+  }
+};
+
+// @desc    Exit active impersonation session and restore original admin session
+// @route   POST /api/admin/impersonate/exit
+// @access  Private (must hold valid admin actor + impersonation session)
+exports.exitImpersonation = async (req, res) => {
+  try {
+    const adminUser = req.actor;
+    const targetUser = req.impersonatedUser;
+    const session = req.impersonationSession;
+    const exitReason =
+      typeof req.body?.exitReason === 'string' && req.body.exitReason.trim()
+        ? req.body.exitReason.trim().slice(0, 120)
+        : 'manual_exit';
+
+    await ImpersonationSession.findByIdAndUpdate(session._id, {
+      status: 'ended',
+      endedAt: new Date(),
+      exitReason
+    });
+
+    await recordAuditEvent({
+      sessionId: session._id,
+      eventType: 'IMPERSONATION_EXITED',
+      admin: adminUser,
+      targetUser,
+      reason: session.reason,
+      method: req.method,
+      path: req.originalUrl,
+      statusCode: 200,
+      detail: 'Administrator exited impersonation and restored admin session.',
+      ipAddress: getClientIp(req),
+      exitReason
+    });
+
+    clearImpersonationCookie(res);
+
+    const freshAdmin = await User.findById(adminUser._id)
+      .populate('favorites')
+      .populate('wishlist');
+
+    res.status(200).json({
+      success: true,
+      message: 'Exited impersonation. Administrator session restored.',
+      impersonation: null,
+      user: {
+        _id: freshAdmin._id,
+        name: freshAdmin.name,
+        email: freshAdmin.email,
+        role: freshAdmin.role,
+        favorites: freshAdmin.favorites || [],
+        wishlist: freshAdmin.wishlist || [],
+        createdAt: freshAdmin.createdAt
+      }
+    });
+  } catch (err) {
+    console.error('Exit impersonation error:', err);
+    res.status(500).json({
+      success: false,
+      message: 'Unable to exit impersonation cleanly.'
+    });
+  }
+};
+
+// @desc    Retrieve append-only impersonation audit log entries (Admin only)
+// @route   GET /api/admin/impersonate/audit-logs
+// @access  Private/Admin
+exports.getImpersonationAuditLogs = async (req, res) => {
+  try {
+    const logs = await ImpersonationAuditLog.find({})
+      .sort({ createdAt: -1 })
+      .limit(100);
+
+    res.status(200).json({
+      success: true,
+      count: logs.length,
+      logs
+    });
+  } catch (err) {
+    console.error('Audit logs fetch error:', err);
+    res.status(500).json({
+      success: false,
+      message: 'Unable to load impersonation audit logs.'
     });
   }
 };

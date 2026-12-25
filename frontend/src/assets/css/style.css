@@ -150,6 +150,69 @@ img {
   border-color: var(--color-terracotta);
 }
 
+/* Persistent Admin Impersonation Warning Banner */
+.impersonation-banner {
+  position: sticky;
+  top: 0;
+  z-index: 300;
+  background: linear-gradient(90deg, #9b2c1a 0%, #c0392b 100%);
+  color: #fff;
+  padding: 0.65rem 0;
+  border-bottom: 2px solid #f39c12;
+  box-shadow: 0 4px 16px rgba(155, 44, 26, 0.35);
+  font-size: 0.84rem;
+}
+
+.impersonation-banner-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.impersonation-banner-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.impersonation-pill {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.impersonation-meta {
+  opacity: 0.92;
+  font-size: 0.8rem;
+}
+
+.btn-exit-impersonation {
+  background: #fff;
+  color: #9b2c1a;
+  border: none;
+  padding: 0.45rem 1rem;
+  border-radius: var(--radius-full);
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: transform var(--transition-fast), background var(--transition-fast);
+}
+
+.btn-exit-impersonation:hover {
+  background: #fdf2f0;
+  transform: translateY(-1px);
+}
+
 /* Sticky Navbar */
 .site-header {
   position: sticky;
