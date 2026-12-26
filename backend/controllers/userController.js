@@ -13,6 +13,7 @@ const {
   recordAuditEvent
 } = require('../middleware/auth');
 const { escapeRegex } = require('../middleware/security');
+const { buildHydratedCart, countRawCartUnits } = require('../utils/cartHelper');
 
 // @desc    Get all registered users (Admin only)
 // @route   GET /api/admin/users
@@ -42,7 +43,8 @@ exports.getAllUsers = async (req, res) => {
         role: plain.role,
         createdAt: plain.createdAt,
         favoritesCount: Array.isArray(plain.favorites) ? plain.favorites.length : 0,
-        wishlistCount: Array.isArray(plain.wishlist) ? plain.wishlist.length : 0
+        wishlistCount: Array.isArray(plain.wishlist) ? plain.wishlist.length : 0,
+        cartCount: countRawCartUnits(plain.cart)
       };
     });
 
@@ -78,6 +80,7 @@ exports.getUserActivity = async (req, res) => {
 
     const plain = typeof user.toObject === 'function' ? user.toObject() : { ...user };
     delete plain.password;
+    const cart = await buildHydratedCart(plain.cart || []);
 
     res.status(200).json({
       success: true,
@@ -88,7 +91,8 @@ exports.getUserActivity = async (req, res) => {
         role: plain.role,
         createdAt: plain.createdAt,
         favorites: plain.favorites || [],
-        wishlist: plain.wishlist || []
+        wishlist: plain.wishlist || [],
+        cart
       }
     });
   } catch (err) {

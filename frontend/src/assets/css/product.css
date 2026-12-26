@@ -115,6 +115,71 @@
   border-color: var(--color-terracotta);
 }
 
+/* Inline Numeric Quantity Stepper (replaces Add to Bag when qty > 0) */
+.card-qty-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--color-terracotta);
+  color: #fff;
+  border: 1px solid var(--color-terracotta);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  min-height: 41px;
+  box-shadow: 0 4px 10px rgba(211, 84, 0, 0.22);
+}
+
+.card-qty-stepper.compact {
+  min-height: 30px;
+  min-width: 96px;
+  box-shadow: none;
+}
+
+.card-qty-btn {
+  background: rgba(0, 0, 0, 0.14);
+  color: #fff;
+  border: none;
+  width: 38px;
+  height: 100%;
+  min-height: 39px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: background var(--transition-fast);
+}
+
+.card-qty-stepper.compact .card-qty-btn {
+  width: 28px;
+  min-height: 28px;
+  font-size: 0.72rem;
+}
+
+.card-qty-btn:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.card-qty-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.card-qty-value {
+  font-weight: 800;
+  font-size: 0.95rem;
+  min-width: 28px;
+  text-align: center;
+  padding: 0 0.35rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-qty-stepper.compact .card-qty-value {
+  font-size: 0.82rem;
+  min-width: 22px;
+  padding: 0 0.2rem;
+}
+
 /* Error & Retry State */
 .catalog-error-card {
   grid-column: 1 / -1;

@@ -39,6 +39,26 @@ const UserSchema = new mongoose.Schema({
       ref: 'Product'
     }
   ],
+  cart: [
+    {
+      product: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Product',
+        required: true
+      },
+      quantity: {
+        type: Number,
+        required: true,
+        min: [1, 'Quantity must be at least 1'],
+        max: [99, 'Quantity cannot exceed 99'],
+        default: 1
+      },
+      addedAt: {
+        type: Date,
+        default: Date.now
+      }
+    }
+  ],
   createdAt: {
     type: Date,
     default: Date.now

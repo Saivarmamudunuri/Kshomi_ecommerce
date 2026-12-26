@@ -307,3 +307,25 @@ exports.impersonateStartValidation = [
     .withMessage('Administrator password reauthentication is required.'),
   exports.validateRequest
 ];
+
+exports.cartAddValidation = [
+  body('productId').trim().notEmpty().withMessage('Product ID is required.'),
+  body('quantity')
+    .optional()
+    .isInt({ min: 1, max: 99 })
+    .withMessage('Quantity must be a whole number between 1 and 99.'),
+  exports.validateRequest
+];
+
+exports.cartUpdateValidation = [
+  param('productId').trim().notEmpty().withMessage('Product ID is required.'),
+  body('quantity')
+    .isInt({ min: 0, max: 99 })
+    .withMessage('Quantity must be a whole number between 0 and 99.'),
+  exports.validateRequest
+];
+
+exports.cartItemParamValidation = [
+  param('productId').trim().notEmpty().withMessage('Product ID is required.'),
+  exports.validateRequest
+];

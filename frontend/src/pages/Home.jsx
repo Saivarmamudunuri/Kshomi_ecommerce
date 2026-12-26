@@ -10,6 +10,7 @@ import SearchBar from '../components/SearchBar';
 import SortProducts from '../components/SortProducts';
 import ProductGrid from '../components/ProductGrid';
 import ProductCard from '../components/ProductCard';
+import CartQuantityControl from '../components/CartQuantityControl';
 import Modal from '../components/Modal';
 import { trackAmazonClick } from '../services/productService';
 import { useToast } from '../components/Toast';
@@ -23,10 +24,12 @@ export default function Home({
   catalogState,
   favoriteIds = new Set(),
   wishlistIds = new Set(),
-  cartIds = new Set(),
+  cartQuantities = {},
   onToggleFavorite,
   onToggleWishlist,
-  onAddToCart
+  onAddToCart,
+  onIncrementCart,
+  onDecrementCart
 }) {
   const { showToast } = useToast();
   const { isImpersonating } = useAuth();
@@ -244,12 +247,14 @@ export default function Home({
                       product={product}
                       isFavorited={Boolean(product.isFavorited || favoriteIds.has(pid))}
                       isWishlisted={Boolean(product.isWishlisted || wishlistIds.has(pid))}
-                      inCart={cartIds.has(pid)}
+                      cartQuantity={cartQuantities[String(pid)] || 0}
                       onToggleFavorite={onToggleFavorite}
                       onToggleWishlist={onToggleWishlist}
                       onAmazonBuy={handleAmazonBuy}
                       onQuickView={handleOpenQuickView}
                       onAddToCart={onAddToCart}
+                      onIncrementCart={onIncrementCart}
+                      onDecrementCart={onDecrementCart}
                     />
                   );
                 })}
@@ -284,7 +289,7 @@ export default function Home({
             error={error}
             favoriteIds={favoriteIds}
             wishlistIds={wishlistIds}
-            cartIds={cartIds}
+            cartQuantities={cartQuantities}
             onRetry={refetch}
             onResetFilters={resetFilters}
             onToggleFavorite={onToggleFavorite}
@@ -292,6 +297,8 @@ export default function Home({
             onAmazonBuy={handleAmazonBuy}
             onQuickView={handleOpenQuickView}
             onAddToCart={onAddToCart}
+            onIncrementCart={onIncrementCart}
+            onDecrementCart={onDecrementCart}
           />
         </div>
       </section>
@@ -496,13 +503,14 @@ export default function Home({
                   {formatPrice(quickViewProduct.price)})
                 </button>
 
-                <button
-                  type="button"
-                  className="btn-add-cart"
-                  onClick={() => onAddToCart?.(quickViewProduct)}
-                >
-                  <i className="fa-solid fa-bag-shopping" aria-hidden="true" /> Add to Kshoni Bag
-                </button>
+                <CartQuantityControl
+                  product={quickViewProduct}
+                  quantity={cartQuantities[String(quickViewProduct._id || quickViewProduct.id)] || 0}
+                  label="Add to Kshoni Bag"
+                  onAdd={onAddToCart}
+                  onIncrement={onIncrementCart}
+                  onDecrement={onDecrementCart}
+                />
 
                 <a
                   href={buildWhatsAppUrl(quickViewProduct)}

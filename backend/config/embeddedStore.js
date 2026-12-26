@@ -247,6 +247,7 @@ class EmbeddedStore {
         this.role = this.role || 'user';
         this.favorites = Array.isArray(this.favorites) ? this.favorites : [];
         this.wishlist = Array.isArray(this.wishlist) ? this.wishlist : [];
+        this.cart = Array.isArray(this.cart) ? this.cart : [];
         this.createdAt = this.createdAt ? new Date(this.createdAt) : new Date();
       }
 
@@ -278,6 +279,7 @@ class EmbeddedStore {
           role: this.role || 'user',
           favorites: Array.isArray(this.favorites) ? this.favorites : [],
           wishlist: Array.isArray(this.wishlist) ? this.wishlist : [],
+          cart: Array.isArray(this.cart) ? this.cart : [],
           createdAt: this.createdAt
         };
 

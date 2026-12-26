@@ -8,14 +8,16 @@ export default function ProductGrid({
   error = '',
   favoriteIds = new Set(),
   wishlistIds = new Set(),
-  cartIds = new Set(),
+  cartQuantities = {},
   onRetry,
   onResetFilters,
   onToggleFavorite,
   onToggleWishlist,
   onAmazonBuy,
   onQuickView,
-  onAddToCart
+  onAddToCart,
+  onIncrementCart,
+  onDecrementCart
 }) {
   if (loading) {
     return <ProductSkeletonGrid count={6} />;
@@ -65,12 +67,14 @@ export default function ProductGrid({
             product={product}
             isFavorited={Boolean(product.isFavorited || favoriteIds.has(id))}
             isWishlisted={Boolean(product.isWishlisted || wishlistIds.has(id))}
-            inCart={cartIds.has(id)}
+            cartQuantity={cartQuantities[String(id)] || 0}
             onToggleFavorite={onToggleFavorite}
             onToggleWishlist={onToggleWishlist}
             onAmazonBuy={onAmazonBuy}
             onQuickView={onQuickView}
             onAddToCart={onAddToCart}
+            onIncrementCart={onIncrementCart}
+            onDecrementCart={onDecrementCart}
           />
         );
       })}

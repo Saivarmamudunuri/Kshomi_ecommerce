@@ -15,6 +15,7 @@ const { impersonationPolicyMiddleware } = require('./middleware/auth');
 const authRoutes = require('./routes/authRoutes');
 const productRoutes = require('./routes/productRoutes');
 const userRoutes = require('./routes/userRoutes');
+const cartRoutes = require('./routes/cartRoutes');
 
 function createApp() {
   const app = express();
@@ -92,6 +93,7 @@ function createApp() {
   // Mount API Routes
   app.use('/api/auth', authRoutes);
   app.use('/api/products', productRoutes);
+  app.use('/api/cart', cartRoutes);
   app.use('/api/admin', userRoutes);
 
   // Serve built React frontend assets (allowing .gemini parent directory)

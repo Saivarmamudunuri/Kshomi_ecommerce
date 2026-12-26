@@ -831,13 +831,14 @@ export default function AdminDashboard() {
                         <th>Signed Up</th>
                         <th>Favorites</th>
                         <th>Wishlist</th>
+                        <th>Cart Bags</th>
                         <th>Actions</th>
                       </tr>
                     </thead>
                     <tbody>
                       {filteredUsers.length === 0 ? (
                         <tr>
-                          <td colSpan={7} style={{ textAlign: 'center', padding: '2rem' }}>
+                          <td colSpan={8} style={{ textAlign: 'center', padding: '2rem' }}>
                             No registered users found.
                           </td>
                         </tr>
@@ -870,6 +871,10 @@ export default function AdminDashboard() {
                               <td>
                                 <i className="fa-solid fa-bookmark" style={{ color: 'var(--color-gold)' }} aria-hidden="true" />{' '}
                                 {u.wishlistCount || 0}
+                              </td>
+                              <td>
+                                <i className="fa-solid fa-bag-shopping" style={{ color: 'var(--color-forest-primary)' }} aria-hidden="true" />{' '}
+                                {u.cartCount || 0}
                               </td>
                               <td>
                                 <div className="action-buttons">
@@ -1325,6 +1330,55 @@ export default function AdminDashboard() {
                               {item.title}
                             </div>
                             <div style={{ color: 'var(--color-forest-dark)' }}>{formatPrice(item.price)}</div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div style={{ marginTop: '1.5rem' }}>
+                  <h4 style={{ fontSize: '0.95rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <i className="fa-solid fa-bag-shopping" style={{ color: 'var(--color-forest-primary)' }} aria-hidden="true" />
+                    Shopping Bag ({activityUser.cart?.itemCount || 0} bags &bull; {formatPrice(activityUser.cart?.total || 0)})
+                  </h4>
+                  {!activityUser.cart?.items?.length ? (
+                    <p style={{ color: 'var(--color-charcoal-muted)', fontSize: '0.85rem', padding: '0.5rem 0' }}>
+                      Shopping bag is currently empty.
+                    </p>
+                  ) : (
+                    <div
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
+                        gap: '0.75rem',
+                        marginTop: '0.5rem'
+                      }}
+                    >
+                      {activityUser.cart.items.map((item) => (
+                        <div
+                          key={item._id || item.productId}
+                          style={{
+                            display: 'flex',
+                            gap: '0.6rem',
+                            alignItems: 'center',
+                            background: 'var(--color-canvas-bg)',
+                            padding: '0.5rem',
+                            borderRadius: 'var(--radius-sm)'
+                          }}
+                        >
+                          <img
+                            src={isSafeHttpUrl(item.imageUrl) ? item.imageUrl : FALLBACK_IMG}
+                            alt={item.title}
+                            style={{ width: '40px', height: '40px', objectFit: 'cover', borderRadius: '4px' }}
+                          />
+                          <div style={{ fontSize: '0.82rem', overflow: 'hidden' }}>
+                            <div style={{ fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                              {item.title}
+                            </div>
+                            <div style={{ color: 'var(--color-forest-dark)' }}>
+                              Qty: <strong>{item.quantity}</strong> &bull; {formatPrice(item.lineTotal)}
+                            </div>
                           </div>
                         </div>
                       ))}

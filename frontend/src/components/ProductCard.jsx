@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
 import { formatPrice, calculateMrp, buildWhatsAppUrl, isSafeHttpUrl } from '../utils/helpers';
+import CartQuantityControl from './CartQuantityControl';
 
 const FALLBACK_BAG_IMAGE =
   'https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=800&q=80';
@@ -8,12 +9,14 @@ function ProductCard({
   product,
   isFavorited = false,
   isWishlisted = false,
-  inCart = false,
+  cartQuantity = 0,
   onToggleFavorite,
   onToggleWishlist,
   onAmazonBuy,
   onQuickView,
-  onAddToCart
+  onAddToCart,
+  onIncrementCart,
+  onDecrementCart
 }) {
   const id = product._id || product.id;
   const badgeText = product.badge || (product.isFeatured ? 'Featured' : '');
@@ -104,14 +107,14 @@ function ProductCard({
               <i className="fa-brands fa-amazon" aria-hidden="true" /> Buy on Amazon
             </button>
 
-            <button
-              type="button"
-              className={`btn-add-cart ${inCart ? 'in-cart' : ''}`}
-              onClick={() => onAddToCart?.(product)}
-            >
-              <i className={`fa-solid ${inCart ? 'fa-check' : 'fa-bag-shopping'}`} aria-hidden="true" />
-              {inCart ? 'In Bag' : 'Add to Bag'}
-            </button>
+            <CartQuantityControl
+              product={product}
+              quantity={cartQuantity}
+              label="Add to Bag"
+              onAdd={onAddToCart}
+              onIncrement={onIncrementCart}
+              onDecrement={onDecrementCart}
+            />
           </div>
 
           <a

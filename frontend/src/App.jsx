@@ -8,6 +8,7 @@ import useAuth from './hooks/useAuth';
 import useProducts from './hooks/useProducts';
 import Navbar from './components/Navbar';
 import ImpersonationBanner from './components/ImpersonationBanner';
+import CartQuantityControl from './components/CartQuantityControl';
 import Footer from './components/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
@@ -23,9 +24,21 @@ const FALLBACK_IMG =
   'https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=800&q=80';
 
 function SlideOverDrawer({ drawerType, onClose, catalogPatch }) {
-  const { isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isImpersonating } = useAuth();
   const { favorites, wishlist, toggleFavorite, toggleWishlist } = useWishlist();
-  const { cartItems, subtotal, total, updateQuantity, removeFromCart, clearCart, addToCart } = useCart();
+  const {
+    cartItems,
+    cartQuantities,
+    cartLoading,
+    subtotal,
+    total,
+    updateQuantity,
+    incrementItem,
+    decrementItem,
+    removeFromCart,
+    clearCart,
+    addToCart
+  } = useCart();
   const { showToast } = useToast();
 
   useEffect(() => {
@@ -102,62 +115,92 @@ function SlideOverDrawer({ drawerType, onClose, catalogPatch }) {
               </Link>
             </div>
           ) : isCart ? (
-            cartItems.length === 0 ? (
+            cartLoading ? (
+              <div style={{ textAlign: 'center', padding: '3rem 1rem', color: 'var(--color-charcoal-muted)' }}>
+                <i className="fa-solid fa-circle-notch fa-spin" style={{ fontSize: '2rem', marginBottom: '0.75rem' }} aria-hidden="true" />
+                <h4>Loading your shopping bag...</h4>
+              </div>
+            ) : cartItems.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '3rem 1rem', color: 'var(--color-charcoal-muted)' }}>
                 <i className="fa-solid fa-bag-shopping" style={{ fontSize: '2.5rem', marginBottom: '1rem' }} aria-hidden="true" />
                 <h4>Your shopping bag is empty</h4>
                 <p style={{ fontSize: '0.85rem', marginTop: '0.5rem' }}>
-                  Explore handcrafted canvas and jute totes to add items here.
+                  {isAuthenticated
+                    ? `Items you add are saved to ${user?.name || 'your'}'s account automatically.`
+                    : 'Explore handcrafted canvas and jute totes to add items here. Sign in to save your bag to your account.'}
                 </p>
               </div>
             ) : (
-              cartItems.map((item) => (
-                <div className="drawer-item" key={item._id}>
-                  <img
-                    className="drawer-item-img"
-                    src={isSafeHttpUrl(item.imageUrl) ? item.imageUrl : FALLBACK_IMG}
-                    alt={item.title}
-                  />
-                  <div className="drawer-item-info">
-                    <h4 className="drawer-item-title">{item.title}</h4>
-                    <div className="drawer-item-price">
-                      {formatPrice(item.price)} &times; {item.quantity} ={' '}
-                      <strong>{formatPrice(item.price * item.quantity)}</strong>
-                    </div>
-                    <div className="drawer-item-actions" style={{ flexWrap: 'wrap' }}>
-                      <div className="cart-qty-controls">
+              <>
+                <div
+                  style={{
+                    fontSize: '0.78rem',
+                    color: 'var(--color-forest-primary)',
+                    background: 'rgba(44, 74, 62, 0.08)',
+                    padding: '0.45rem 0.75rem',
+                    borderRadius: 'var(--radius-sm)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.45rem'
+                  }}
+                >
+                  <i className={`fa-solid ${isAuthenticated ? 'fa-user-check' : 'fa-user'}`} aria-hidden="true" />
+                  <span>
+                    {isAuthenticated
+                      ? isImpersonating
+                        ? `Viewing ${user?.name}'s bag (Read-Only)`
+                        : `Synced to ${user?.name}'s account`
+                      : 'Guest bag — sign in to keep it tied to your account'}
+                  </span>
+                </div>
+                {cartItems.map((item) => (
+                  <div className="drawer-item" key={item._id}>
+                    <img
+                      className="drawer-item-img"
+                      src={isSafeHttpUrl(item.imageUrl) ? item.imageUrl : FALLBACK_IMG}
+                      alt={item.title}
+                    />
+                    <div className="drawer-item-info">
+                      <h4 className="drawer-item-title">{item.title}</h4>
+                      <div className="drawer-item-price">
+                        {formatPrice(item.price)} &times; {item.quantity} ={' '}
+                        <strong>{formatPrice(item.price * item.quantity)}</strong>
+                      </div>
+                      <div className="drawer-item-actions" style={{ flexWrap: 'wrap' }}>
+                        <div className="cart-qty-controls">
+                          <button
+                            type="button"
+                            className="cart-qty-btn"
+                            aria-label={`Decrease quantity of ${item.title}`}
+                            onClick={() => updateQuantity(item._id, item.quantity - 1)}
+                          >
+                            &minus;
+                          </button>
+                          <span style={{ fontSize: '0.85rem', fontWeight: 700, minWidth: '18px', textAlign: 'center' }}>
+                            {item.quantity}
+                          </span>
+                          <button
+                            type="button"
+                            className="cart-qty-btn"
+                            aria-label={`Increase quantity of ${item.title}`}
+                            onClick={() => updateQuantity(item._id, item.quantity + 1)}
+                          >
+                            +
+                          </button>
+                        </div>
                         <button
                           type="button"
-                          className="cart-qty-btn"
-                          aria-label="Decrease quantity"
-                          onClick={() => updateQuantity(item._id, item.quantity - 1)}
+                          className="btn-demo-pill"
+                          style={{ color: '#e74c3c', borderColor: '#e74c3c' }}
+                          onClick={() => removeFromCart(item._id)}
                         >
-                          &minus;
-                        </button>
-                        <span style={{ fontSize: '0.85rem', fontWeight: 700, minWidth: '18px', textAlign: 'center' }}>
-                          {item.quantity}
-                        </span>
-                        <button
-                          type="button"
-                          className="cart-qty-btn"
-                          aria-label="Increase quantity"
-                          onClick={() => updateQuantity(item._id, item.quantity + 1)}
-                        >
-                          +
+                          Remove
                         </button>
                       </div>
-                      <button
-                        type="button"
-                        className="btn-demo-pill"
-                        style={{ color: '#e74c3c', borderColor: '#e74c3c' }}
-                        onClick={() => removeFromCart(item._id)}
-                      >
-                        Remove
-                      </button>
                     </div>
                   </div>
-                </div>
-              ))
+                ))}
+              </>
             )
           ) : items.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '3rem 1rem', color: 'var(--color-charcoal-muted)' }}>
@@ -189,14 +232,15 @@ function SlideOverDrawer({ drawerType, onClose, catalogPatch }) {
                       >
                         <i className="fa-brands fa-amazon" aria-hidden="true" /> Buy
                       </button>
-                      <button
-                        type="button"
-                        className="btn-add-cart"
-                        style={{ padding: '0.4rem 0.75rem', fontSize: '0.78rem' }}
-                        onClick={() => addToCart(p)}
-                      >
-                        Add to Bag
-                      </button>
+                      <CartQuantityControl
+                        product={p}
+                        quantity={cartQuantities[String(pid)] || 0}
+                        label="Add to Bag"
+                        compact
+                        onAdd={addToCart}
+                        onIncrement={incrementItem}
+                        onDecrement={decrementItem}
+                      />
                       <button
                         type="button"
                         className="btn-demo-pill"
@@ -266,7 +310,7 @@ function AppShell() {
   const { showToast } = useToast();
   const { favoriteIds, wishlistIds, favoritesCount, wishlistCount, toggleFavorite, toggleWishlist } =
     useWishlist();
-  const { cartIds, cartCount, addToCart } = useCart();
+  const { cartQuantities, cartCount, addToCart, incrementItem, decrementItem } = useCart();
 
   const [drawerType, setDrawerType] = useState(null);
   const location = useLocation();
@@ -321,10 +365,12 @@ function AppShell() {
               catalogState={catalogState}
               favoriteIds={favoriteIds}
               wishlistIds={wishlistIds}
-              cartIds={cartIds}
+              cartQuantities={cartQuantities}
               onToggleFavorite={handleToggleFavorite}
               onToggleWishlist={handleToggleWishlist}
               onAddToCart={addToCart}
+              onIncrementCart={incrementItem}
+              onDecrementCart={decrementItem}
             />
           }
         />
